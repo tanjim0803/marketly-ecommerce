@@ -13,6 +13,8 @@ Marketly is a full-stack e-commerce platform with two independent packages:
 
 There is no root `package.json`, no monorepo tooling, and no shared workspace. Each side is installed, run, and built independently. There are currently **no automated tests** in either package.
 
+**No Testing Policy.** This project intentionally has no automated tests. Do not write, add, or introduce test files, test frameworks, test runners, or test-related tooling — no Jest, Vitest, React Testing Library, Playwright, Pytest, or equivalent, and no `test`/`e2e` scripts in `package.json`. Verify work by running the app manually and checking the result, as described in "Before You Finish". If a task seems to call for new test infrastructure, do not add it; mention the gap in your summary instead and let the user decide.
+
 ## Repository Layout
 
 ```
@@ -74,7 +76,9 @@ frontend/
       format.ts              # formatCurrency, formatDateTime, initials, ...
       utils.ts               # cn() = twMerge(clsx(...))
       types/                 # product.ts, category.ts, cart.ts, account.ts, admin.ts, nav-links.ts
-```
+
+There are no test directories, test files, or test scripts anywhere in this tree — this is intentional. Do not create them.
+
 
 ## Environment Variables
 
@@ -241,7 +245,7 @@ These are current behaviors to account for; fix them deliberately rather than as
 - **Font tokens.** `app/globals.css` maps `--font-sans` to itself and `--font-heading` is never defined; `layout.tsx` gives both Lato and Quicksand the same `--font-sans` variable.
 - **Placeholder UI.** `DealsSection` renders an empty product array, the newsletter form only prevents submit, and the desktop "Browse All Categories" dropdown is commented out.
 - **Email features only print links** (`user_service.email_verification_send`, `password_reset_email_send`).
-- **No tests or CI.** Verify changes by running both servers manually.
+- **No tests or CI.** This is deliberate — see the "No Testing Policy" above. Do not add test files or test tooling. Verify changes by running both servers manually.
 
 ## Before You Finish
 
@@ -251,3 +255,4 @@ These are current behaviors to account for; fix them deliberately rather than as
 - Confirm CORS still permits the frontend origin if you change `backend/app/main.py`.
 - When adding a backend endpoint, keep the `router → schema → service → model` split and scope queries by the authenticated `user.id`.
 - When adding a frontend data hook, use the matching API slice (RTK Query for catalog reads, Axios for session-bearing calls) and keep filters in `productFilterSlice`.
+- Do not add or run automated tests. Verify by running the app manually (`npm run dev` + `uvicorn`) and checking the changed flow in the browser.
