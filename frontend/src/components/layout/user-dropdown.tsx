@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   Loader2,
   LogOut,
+  Package,
   ShoppingBag,
   User,
 } from "lucide-react";
@@ -74,11 +75,21 @@ export default function UserDropdown() {
 
             <DropdownMenuItem className="cursor-pointer text-sm font-medium">
               <Link
+                href="/account/orders"
+                className="flex items-center gap-2.5 px-2 py-2"
+              >
+                <Package className="h-4 w-4 text-muted-foreground" />
+                <span>My Orders</span>
+              </Link>
+            </DropdownMenuItem>
+
+            <DropdownMenuItem className="cursor-pointer text-sm font-medium">
+              <Link
                 href="/account"
                 className="flex items-center gap-2.5 px-2 py-2"
               >
                 <User className="h-4 w-4 text-muted-foreground" />
-                <span>Profile & Orders</span>
+                <span>Profile & Settings</span>
               </Link>
             </DropdownMenuItem>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LayoutDashboard, Menu } from "lucide-react";
+import { LayoutDashboard, Menu, Package, UserRound } from "lucide-react";
 
 import { mainNavLinks } from "@/lib/types/nav-links";
 import { useAuth } from "@/context/auth-context";
@@ -61,6 +61,30 @@ export function MobileNav() {
               >
                 <LayoutDashboard className="size-4" />
                 Admin Dashboard
+              </Link>
+            </SheetClose>
+          </>
+        )}
+
+        {user && (
+          <>
+            {!user.is_admin && <Separator />}
+            <SheetClose asChild>
+              <Link
+                href="/account"
+                className="flex items-center gap-2 rounded-md bg-primary/10 px-2 py-2.5 font-heading text-sm font-bold text-primary transition-colors hover:bg-primary/15"
+              >
+                <UserRound className="size-4" />
+                My Account
+              </Link>
+            </SheetClose>
+            <SheetClose asChild>
+              <Link
+                href="/account/orders"
+                className="flex items-center gap-2 rounded-md px-2 py-2.5 font-heading text-sm font-bold text-foreground transition-colors hover:bg-muted"
+              >
+                <Package className="size-4 text-primary" />
+                My Orders
               </Link>
             </SheetClose>
           </>

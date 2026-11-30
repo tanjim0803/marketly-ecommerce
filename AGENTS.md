@@ -41,12 +41,18 @@ frontend/
     app/                     # App Router pages
       layout.tsx, page.tsx
       (auth)/login/page.tsx, (auth)/register/page.tsx
+      account/               # layout, overview, orders, addresses, profile, security
+      cart/page.tsx
       shop/page.tsx
       products/[slug]/page.tsx
     components/
       ui/                    # shadcn/ui primitives ("base-nova" style) — treat as vendor code
+      account/               # account shell, overview, orders, order sheet, addresses,
+                             # profile, security, shared dashboard UI
+      cart/                  # cart-view (full /cart page: line items, steppers, summary)
       layout/                # header, nav-bar, mobile-nav, search-bar, user-dropdown,
-                             # cart-sheet, theme-toggle, footer, footer-categories, newsletter-form
+                             # cart-sheet (mini-cart), theme-toggle, footer,
+                             # footer-categories, newsletter-form
       home/                  # hero-carousel, deals-section
       product/               # products, product-tabs, product-card, product-details,
                              # related-products, load-more-products, skeletons, no-products
@@ -54,6 +60,7 @@ frontend/
       auth/                  # login-form, register-form
     context/
       auth-context.tsx       # session state (user, login, logout, fetchUser)
+      cart-context.tsx       # cart state + optimistic mutations; only loads when signed in
       theme-context.tsx      # light/dark/system theme, persisted to localStorage
     redux/
       store.ts, provider.tsx, hooks.ts
@@ -62,8 +69,11 @@ frontend/
       services/productApi.ts, categoryApi.ts
     lib/
       axios.ts               # auth axios instance, withCredentials, 401 refresh interceptor
+      account-api.ts, cart-api.ts   # session-bearing endpoint wrappers (axios)
+      api-error.ts           # getApiErrorMessage() for axios/fetch errors
+      format.ts              # formatCurrency, formatDateTime, initials, ...
       utils.ts               # cn() = twMerge(clsx(...))
-      types/                 # product.ts, category.ts, nav-links.ts
+      types/                 # product.ts, category.ts, cart.ts, account.ts, admin.ts, nav-links.ts
 ```
 
 ## Environment Variables
@@ -119,7 +129,7 @@ result = await session.execute(statement)
 
 **Server vs client components.** Components using hooks, Redux, or browser APIs need `"use client"` at the top of the file. `context/auth-context.tsx`, `context/theme-context.tsx`, `redux/provider.tsx`, and all interactive components follow this. Server components that need data (`components/product/products.tsx`, `shop/shop-sidebar.tsx`, `layout/footer-categories.tsx`) create a per-request store via `makeStore()` and dispatch RTK Query endpoints directly.
 
-**Provider tree.** `app/layout.tsx` nests `ThemeProvider` → `StoreProvider` → `AuthProvider` around `Header`, `<main>`, and `Footer`. New global providers belong in this tree.
+**Provider tree.** `app/layout.tsx` nests `ThemeProvider` → `StoreProvider` → `AuthProvider` → `CartProvider` around `Header`, `<main>`, and `Footer`. New global providers belong in this tree.
 
 **Two distinct data-fetching paths — pick deliberately.**
 
@@ -127,6 +137,8 @@ result = await session.execute(statement)
 2. **Axios** (`lib/axios.ts`) for auth and anything session-bearing. It sets `withCredentials: true`, sends form-urlencoded by default, and installs a response interceptor that, on a `401`, posts to `/api/account/refresh` and replays the original request once (`_retry` flag). Reuse this instance rather than creating new axios clients.
 
 **Auth context.** `useAuth()` exposes `{ user, setUser, isLoading, login, logout, fetchUser }`; `/api/account/me` is fetched on mount. The login form posts directly through `authApi` (form-urlencoded) and then calls `fetchUser()`; the context's `login()` helper is currently unused and posts JSON, so do not reuse it against the form endpoint.
+
+**Cart context.** `useCart()` exposes `{ cart, itemCount, isLoading, error, addItem, increaseItem, decreaseItem, removeItem, clearCart, refreshCart, clearError }`. It lives in `context/cart-context.tsx`, only fetches while a user is signed in, clears on logout, and wraps the axios wrappers in `lib/cart-api.ts`. Quantity/remove/clear mutations update optimistically and roll back on failure, then re-fetch from `GET /api/carts/`. `POST /api/carts/add` sends JSON, so it passes an explicit `Content-Type: application/json` (the shared axios instance defaults to form-urlencoded). The header `CartSheet` mini-cart, `ProductCard`, `ProductDetails`, and the `/cart` page all read from this one provider — keep them in sync through it rather than fetching the cart separately.
 
 **Theme context.** `useTheme()` exposes `{ theme, resolvedTheme, setTheme, toggleTheme }` with `light | dark | system`, persisted under the `marketly-theme` localStorage key; it toggles the `dark` class on `<html>`. The `ThemeToggle` component lives in `components/layout/theme-toggle.tsx`.
 
@@ -217,15 +229,14 @@ Commit messages are short, lowercase, imperative, and describe the change — e.
 
 These are current behaviors to account for; fix them deliberately rather than assuming the happy path works.
 
-- **Cart is backend-only on the UI.** `components/layout/cart-sheet.tsx` renders an icon with no state or panel; `ProductCard` / `ProductDetails` "Add to Cart" buttons are inert. No `/cart` page exists.
-- **Checkout loop bug.** In `services/order.py`, the amount check, address lookup, order/payment creation, and `return` are inside the `for item in cart_items` loop, so multi-item carts fail and only the first item is ordered. Also `OrderItem.order_id` is `unique=True`, permitting one item per order.
-- **Cart delete is not user-scoped.** `DELETE /api/carts/delete/{item_id}` deletes by id alone — an IDOR to fix when touching cart code.
+- **Checkout is disabled in the cart UI.** The `/cart` page and header mini-cart are fully wired to `/api/carts/*` (list, add, increase/decrease, remove, clear), but "Proceed to checkout" is intentionally disabled because checkout/payment is not usable yet: `services/order.py` breaks on multi-item carts, `OrderItem.order_id` is `unique=True`, and `PaymentCreate.amount` is an `int` while cart totals are floats. Wiring checkout requires fixing those first.
+- **Cart delete is not user-scoped.** `DELETE /api/carts/delete/{item_id}` deletes by id alone — an IDOR to fix when touching cart code. The UI only sends ids from the current user's fetched cart, which limits the blast radius but does not fix the endpoint.
 - **Product images.** `save_upload_file` returns a filesystem path (`media\images\...`), but the frontend renders `Product.image_url` directly in `next/image`. A usable value needs the API origin + `/media/` prefix. Also `create_product` calls `save_upload_file` even when no file is supplied, which raises.
 - **Product PATCH schema.** `ProductUpdate.categories_ids` is typed `list[int]` although category ids are UUIDs, and the router accepts the image as `Form` instead of `File`; updating categories currently 422s.
 - **Razorpay is unimplemented.** The `razorpay` branch of `payment_service.create_payment` is `pass`, leaving status/PG ids unbound.
 - **Address cardinality.** `User.shipping_address` is a scalar relationship, but the API allows multiple addresses.
 - **Cookies are `secure=True`** on login/refresh while local development is plain HTTP; browsers may drop them outside localhost.
-- **Missing frontend routes.** Nav/footer link to `/account`, `/cart`, `/about-us`, `/contact-us`, `/faq`, `/terms`, `/privacy`, `/returns`, `/forgot-password` — none are implemented.
+- **Missing frontend routes.** Nav/footer link to `/about-us`, `/contact-us`, `/faq`, `/terms`, `/privacy`, `/returns`, `/forgot-password` — none are implemented. (`/cart` now exists.)
 - **Undeclared dependencies.** `zod` and `@radix-ui/react-slot` are imported but absent from `package.json` (currently resolved transitively). Declare them explicitly when touching auth/buttons.
 - **Font tokens.** `app/globals.css` maps `--font-sans` to itself and `--font-heading` is never defined; `layout.tsx` gives both Lato and Quicksand the same `--font-sans` variable.
 - **Placeholder UI.** `DealsSection` renders an empty product array, the newsletter form only prevents submit, and the desktop "Browse All Categories" dropdown is commented out.

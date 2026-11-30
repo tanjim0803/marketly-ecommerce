@@ -6,6 +6,7 @@ import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import StoreProvider from "@/redux/provider";
 import { AuthProvider } from "@/context/auth-context";
+import { CartProvider } from "@/context/cart-context";
 import { ThemeProvider } from "@/context/theme-context";
 
 const lato = Lato({
@@ -50,9 +51,11 @@ export default function RootLayout({
         <ThemeProvider>
           <StoreProvider>
             <AuthProvider>
-              <AppShell header={<Header />} footer={<Footer />}>
-                {children}
-              </AppShell>
+              <CartProvider>
+                <AppShell header={<Header />} footer={<Footer />}>
+                  {children}
+                </AppShell>
+              </CartProvider>
             </AuthProvider>
           </StoreProvider>
         </ThemeProvider>

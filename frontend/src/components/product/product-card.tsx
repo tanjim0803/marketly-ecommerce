@@ -1,14 +1,51 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Check, Loader2, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Product } from "@/lib/types/product";
+import { useAuth } from "@/context/auth-context";
+import { useCart } from "@/context/cart-context";
 
 interface ProductCardProps {
   product: Product;
 }
 
+type AddState = "idle" | "adding" | "added" | "error";
+
 export function ProductCard({ product }: ProductCardProps) {
+  const { user } = useAuth();
+  const { addItem } = useCart();
+  const router = useRouter();
+  const [addState, setAddState] = useState<AddState>("idle");
+
+  const isOutOfStock = (product.stock_quantity ?? 0) <= 0;
+  const isBusy = addState === "adding";
+
+  const handleAdd = async () => {
+    if (isOutOfStock || isBusy) return;
+
+    if (!user) {
+      router.push("/login");
+      return;
+    }
+
+    setAddState("adding");
+    const added = await addItem(product.id, 1);
+
+    if (!added) {
+      setAddState("error");
+      window.setTimeout(() => setAddState("idle"), 2200);
+      return;
+    }
+
+    setAddState("added");
+    window.setTimeout(() => setAddState("idle"), 1600);
+  };
+
   return (
     <div
       className={cn(
@@ -50,11 +87,44 @@ export function ProductCard({ product }: ProductCardProps) {
 
           <button
             type="button"
-            aria-label={`Add ${product.title} to cart`}
-            className="cursor-pointer flex items-center gap-1 rounded-md border border-border px-3 py-2 text-xs font-heading font-bold text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
+            onClick={() => void handleAdd()}
+            disabled={isOutOfStock || isBusy}
+            aria-label={
+              isOutOfStock
+                ? `${product.title} is out of stock`
+                : `Add ${product.title} to cart`
+            }
+            className={cn(
+              "flex min-w-20 cursor-pointer items-center justify-center gap-1 rounded-md border px-3 py-2 text-xs font-heading font-bold transition-colors",
+              addState === "added"
+                ? "border-primary bg-primary/10 text-primary"
+                : addState === "error"
+                  ? "border-destructive/30 bg-destructive/10 text-destructive"
+                  : "border-border text-foreground hover:border-primary hover:bg-primary hover:text-primary-foreground",
+              (isOutOfStock || isBusy) &&
+                "cursor-not-allowed opacity-60 hover:border-border hover:bg-transparent hover:text-foreground",
+            )}
           >
-            <Plus className="size-3.5" />
-            Add
+            {isOutOfStock ? (
+              "Sold out"
+            ) : addState === "adding" ? (
+              <>
+                <Loader2 className="size-3.5 animate-spin" />
+                Adding
+              </>
+            ) : addState === "added" ? (
+              <>
+                <Check className="size-3.5" />
+                Added
+              </>
+            ) : addState === "error" ? (
+              "Retry"
+            ) : (
+              <>
+                <Plus className="size-3.5" />
+                Add
+              </>
+            )}
           </button>
         </div>
       </div>

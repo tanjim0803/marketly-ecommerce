@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -18,8 +19,11 @@ import {
   Minus,
   Plus,
   AlertCircle,
+  Loader2,
 } from "lucide-react";
 import { Product } from "@/lib/types/product";
+import { useAuth } from "@/context/auth-context";
+import { useCart } from "@/context/cart-context";
 
 interface ProductDetailsProps {
   product: Product | undefined;
@@ -33,6 +37,12 @@ export default function ProductDetails({
   isError,
 }: ProductDetailsProps) {
   const [quantity, setQuantity] = useState<number>(1);
+  const [addState, setAddState] = useState<"idle" | "adding" | "added" | "error">(
+    "idle",
+  );
+  const { user } = useAuth();
+  const { addItem } = useCart();
+  const router = useRouter();
 
   const isOutOfStock = product ? product.stock_quantity === 0 : false;
 
@@ -42,6 +52,31 @@ export default function ProductDetails({
     } else if (type === "inc" && product && quantity < product.stock_quantity) {
       setQuantity((prev) => prev + 1);
     }
+  };
+
+  const handleAddToCart = async (redirectToCart: boolean) => {
+    if (!product || addState === "adding") return;
+
+    if (!user) {
+      router.push("/login");
+      return;
+    }
+
+    setAddState("adding");
+    const added = await addItem(product.id, quantity);
+
+    if (!added) {
+      setAddState("error");
+      return;
+    }
+
+    if (redirectToCart) {
+      router.push("/cart");
+      return;
+    }
+
+    setAddState("added");
+    window.setTimeout(() => setAddState("idle"), 1600);
   };
 
   if (isLoading) {
@@ -195,17 +230,42 @@ export default function ProductDetails({
                 </div>
 
                 <div className="flex flex-col gap-3 sm:flex-row">
-                  <Button size="lg" className="flex-1 gap-2 font-semibold">
-                    <ShoppingCart className="h-5 w-5" /> Add to Cart
+                  <Button
+                    size="lg"
+                    className="flex-1 gap-2 font-semibold"
+                    onClick={() => void handleAddToCart(false)}
+                    disabled={addState === "adding"}
+                  >
+                    {addState === "adding" ? (
+                      <Loader2 className="h-5 w-5 animate-spin" />
+                    ) : addState === "added" ? (
+                      <CheckCircle2 className="h-5 w-5" />
+                    ) : (
+                      <ShoppingCart className="h-5 w-5" />
+                    )}
+                    {addState === "adding"
+                      ? "Adding…"
+                      : addState === "added"
+                        ? "Added to Cart"
+                        : "Add to Cart"}
                   </Button>
                   <Button
                     size="lg"
                     variant="outline"
                     className="flex-1 font-semibold"
+                    onClick={() => void handleAddToCart(true)}
+                    disabled={addState === "adding"}
                   >
                     Buy Now
                   </Button>
                 </div>
+
+                {addState === "error" && (
+                  <p className="flex items-center gap-1.5 text-xs font-medium text-destructive">
+                    <AlertCircle className="h-3.5 w-3.5" />
+                    Could not add to cart. Please try again.
+                  </p>
+                )}
               </div>
             )}
 
