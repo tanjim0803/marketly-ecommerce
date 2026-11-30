@@ -30,22 +30,26 @@ export function HeroCarousel() {
   const slide = slides[active];
 
   return (
-    <section className="relative overflow-hidden rounded-lg bg-muted">
-      <div className="relative h-[340px] w-full sm:h-[420px] lg:h-[538px]">
+    <section className="relative overflow-hidden rounded-2xl border border-border/70 bg-muted shadow-sm">
+      <div className="relative h-[360px] w-full sm:h-[440px] lg:h-[540px]">
         <Image
           src={slide.image}
           alt=""
           fill
           priority
-          className="object-cover"
+          className="object-cover dark:brightness-90"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-white/90 via-white/40 to-transparent" />
+
+        {/* Theme-aware scrim: white in light mode, deep green-black in dark mode. */}
+        <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-background/10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background/50 via-transparent to-transparent" />
+        <div className="pointer-events-none absolute -right-24 top-1/2 h-80 w-80 -translate-y-1/2 rounded-full bg-primary/15 blur-3xl dark:bg-primary/20" />
 
         <div className="container relative flex h-full flex-col items-start justify-center gap-4 py-10">
-          <span className="font-heading text-sm font-bold uppercase tracking-widest text-primary">
+          <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 font-heading text-xs font-bold uppercase tracking-widest text-primary backdrop-blur-sm dark:border-primary/35 dark:bg-primary/15">
             {slide.eyebrow}
           </span>
-          <h1 className="max-w-xl font-heading text-4xl font-bold leading-tight text-secondary sm:text-5xl lg:text-6xl">
+          <h1 className="max-w-xl font-heading text-4xl font-bold leading-tight text-foreground sm:text-5xl lg:text-6xl">
             {slide.heading[0]}
             <br />
             {slide.heading[1]}
@@ -53,21 +57,29 @@ export function HeroCarousel() {
           <p className="max-w-md text-base text-muted-foreground sm:text-lg">
             {slide.subheading}
           </p>
-          <Button size="lg" asChild>
+          <Button
+            size="lg"
+            asChild
+            className="shadow-lg shadow-primary/20 hover:shadow-primary/30"
+          >
             <Link href={slide.cta.href}>{slide.cta.label}</Link>
           </Button>
         </div>
       </div>
 
-      <div className="absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-2">
+      <div className="absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-border/60 bg-background/70 px-3 py-2 backdrop-blur">
         {slides.map((s, i) => (
           <button
             key={s.id}
+            type="button"
             aria-label={`Go to slide ${i + 1}`}
+            aria-current={i === active}
             onClick={() => setActive(i)}
             className={cn(
-              "size-3.5 rounded-full border border-secondary transition-colors",
-              i === active ? "bg-primary border-primary" : "bg-transparent",
+              "h-2.5 rounded-full transition-all duration-300",
+              i === active
+                ? "w-8 bg-primary"
+                : "w-2.5 bg-foreground/25 hover:bg-foreground/40",
             )}
           />
         ))}

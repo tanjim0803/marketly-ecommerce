@@ -72,7 +72,7 @@ function SheetHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
 function SheetTitle({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Title>) {
   return (
     <DialogPrimitive.Title
-      className={cn("font-heading text-lg font-bold text-secondary", className)}
+      className={cn("font-heading text-lg font-bold text-foreground", className)}
       {...props}
     />
   );

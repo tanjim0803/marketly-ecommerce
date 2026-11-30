@@ -1,6 +1,13 @@
 "use client";
 
-import { ChevronDown, Loader2, LogOut, ShoppingBag, User } from "lucide-react";
+import {
+  ChevronDown,
+  LayoutDashboard,
+  Loader2,
+  LogOut,
+  ShoppingBag,
+  User,
+} from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -52,6 +59,18 @@ export default function UserDropdown() {
             </div>
 
             <DropdownMenuSeparator className="-mx-1 my-1" />
+
+            {user.is_admin && (
+              <DropdownMenuItem className="cursor-pointer text-sm font-medium">
+                <Link
+                  href="/admin"
+                  className="flex items-center gap-2.5 px-2 py-2"
+                >
+                  <LayoutDashboard className="h-4 w-4 text-primary" />
+                  <span>Admin Dashboard</span>
+                </Link>
+              </DropdownMenuItem>
+            )}
 
             <DropdownMenuItem className="cursor-pointer text-sm font-medium">
               <Link

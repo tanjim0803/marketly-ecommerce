@@ -19,13 +19,13 @@ export default async function FooterCategories() {
     } else {
       categories = categoriesApi.data;
     }
-  } catch (err) {
+  } catch {
     isError = true;
   }
 
   return (
     <>
-      <h4 className="mb-4 font-heading text-sm font-bold text-secondary">
+      <h4 className="mb-4 font-heading text-sm font-bold text-foreground">
         Categories
       </h4>
 

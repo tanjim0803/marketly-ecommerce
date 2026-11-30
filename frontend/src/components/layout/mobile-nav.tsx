@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Menu } from "lucide-react";
+import { LayoutDashboard, Menu } from "lucide-react";
 
 import { mainNavLinks } from "@/lib/types/nav-links";
+import { useAuth } from "@/context/auth-context";
 
 import {
   Sheet,
@@ -16,13 +17,15 @@ import {
 import { Separator } from "@/components/ui/separator";
 
 export function MobileNav() {
+  const { user } = useAuth();
+
   return (
     <Sheet>
       <SheetTrigger asChild>
         <button
           type="button"
           aria-label="Open menu"
-          className="flex size-10 items-center justify-center rounded-md text-secondary lg:hidden"
+          className="flex size-10 items-center justify-center rounded-md text-foreground lg:hidden"
         >
           <Menu className="size-6" />
         </button>
@@ -40,7 +43,7 @@ export function MobileNav() {
             <SheetClose asChild key={link.label}>
               <Link
                 href={link.href}
-                className="rounded-md px-2 py-2.5 font-heading text-sm font-bold text-secondary transition-colors hover:bg-muted"
+                className="rounded-md px-2 py-2.5 font-heading text-sm font-bold text-foreground transition-colors hover:bg-muted"
               >
                 {link.label}
               </Link>
@@ -48,10 +51,25 @@ export function MobileNav() {
           ))}
         </nav>
 
+        {user?.is_admin && (
+          <>
+            <Separator />
+            <SheetClose asChild>
+              <Link
+                href="/admin"
+                className="flex items-center gap-2 rounded-md bg-primary/10 px-2 py-2.5 font-heading text-sm font-bold text-primary transition-colors hover:bg-primary/15"
+              >
+                <LayoutDashboard className="size-4" />
+                Admin Dashboard
+              </Link>
+            </SheetClose>
+          </>
+        )}
+
         <Separator />
 
         <div>
-          <h4 className="mb-2 font-heading text-sm font-bold text-secondary">
+          <h4 className="mb-2 font-heading text-sm font-bold text-foreground">
             Shop by category
           </h4>
           {/* <nav className="flex flex-col gap-1">
@@ -59,7 +77,7 @@ export function MobileNav() {
               <SheetClose asChild key={category.id}>
                 <Link
                   href={`/categories/${category.slug}`}
-                  className="flex items-center justify-between rounded-md px-2 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-secondary"
+                  className="flex items-center justify-between rounded-md px-2 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                 >
                   <span className="flex items-center gap-2">
                     <span aria-hidden>{category.icon}</span>

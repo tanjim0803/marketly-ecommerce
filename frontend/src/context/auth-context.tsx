@@ -9,6 +9,9 @@ export interface User {
   email: string;
   name: string;
   role?: string;
+  is_admin?: boolean;
+  is_active?: boolean;
+  is_verified?: boolean;
 }
 
 interface LoginCredentials {
@@ -59,6 +62,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   useEffect(() => {
+    // Session bootstrap: runs once on mount and updates state after the request resolves.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchUser();
   }, []);
 

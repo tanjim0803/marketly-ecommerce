@@ -40,11 +40,11 @@ const socialLinks = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-white">
+    <footer className="border-t border-border bg-background">
       <div className="border-b border-border bg-muted/60">
         <div className="container flex flex-col items-center justify-between gap-4 py-8 sm:flex-row">
           <div>
-            <h3 className="font-heading text-xl font-bold text-secondary">
+            <h3 className="font-heading text-xl font-bold text-foreground">
               Subscribe to our newsletter
             </h3>
             <p className="text-sm text-muted-foreground">
@@ -57,8 +57,16 @@ export function Footer() {
 
       <div className="container grid grid-cols-2 gap-8 py-12 sm:grid-cols-2 lg:grid-cols-5">
         <div className="col-span-2 flex flex-col gap-4 lg:col-span-1">
-          <Link href="/" className="w-42 h-13 flex shrink-0 items-center">
-            <Image src={Logo} alt="Marketly Logo" />
+          <Link
+            href="/"
+            aria-label="Marketly home"
+            className="w-42 h-13 flex shrink-0 items-center"
+          >
+            <Image
+              src={Logo}
+              alt="Marketly Logo"
+              className="transition-[filter] duration-300 dark:invert dark:hue-rotate-180"
+            />
           </Link>
           <p className="text-sm text-muted-foreground">
             Fresh groceries and everyday essentials, delivered from local
@@ -78,7 +86,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h4 className="mb-4 font-heading text-sm font-bold text-secondary">
+          <h4 className="mb-4 font-heading text-sm font-bold text-foreground">
             Explore
           </h4>
           <ul className="space-y-2 text-sm text-muted-foreground">
@@ -96,7 +104,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h4 className="mb-4 font-heading text-sm font-bold text-secondary">
+          <h4 className="mb-4 font-heading text-sm font-bold text-foreground">
             Account
           </h4>
           <ul className="space-y-2 text-sm text-muted-foreground">
@@ -120,7 +128,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h4 className="mb-4 font-heading text-sm font-bold text-secondary">
+          <h4 className="mb-4 font-heading text-sm font-bold text-foreground">
             Help
           </h4>
           <ul className="space-y-2 text-sm text-muted-foreground">

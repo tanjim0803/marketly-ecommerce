@@ -3,7 +3,7 @@
 export function NewsletterForm() {
   return (
     <form
-      className="flex w-full max-w-md items-center overflow-hidden rounded-full bg-white shadow-sm ring-1 ring-border"
+      className="flex w-full max-w-md items-center overflow-hidden rounded-full bg-background shadow-sm ring-1 ring-border"
       onSubmit={(e) => e.preventDefault()}
     >
       <input
@@ -15,7 +15,7 @@ export function NewsletterForm() {
       />
       <button
         type="submit"
-        className="h-14 shrink-0 rounded-full bg-primary px-8 font-heading text-sm font-semibold text-white transition-colors hover:bg-primary/90"
+        className="h-14 shrink-0 rounded-full bg-primary px-8 font-heading text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
       >
         Subscribe
       </button>

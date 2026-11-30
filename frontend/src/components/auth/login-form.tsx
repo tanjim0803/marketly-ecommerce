@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Lock, User, ArrowRight, Loader2 } from "lucide-react";
 import { useState } from "react";
 import authApi from "@/lib/axios";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 const loginSchema = z.object({
   username: z.string().min(1, "Username or email is required"),
@@ -50,18 +51,10 @@ export default function LoginForm() {
       });
 
       await fetchUser();
-    } catch (error: any) {
-      const detail = error?.response?.data?.detail;
-
-      if (typeof detail === "string") {
-        setServerError(detail);
-      } else if (Array.isArray(detail)) {
-        setServerError(detail.map((err) => err.msg).join(", "));
-      } else if (detail && typeof detail === "object") {
-        setServerError(detail.msg || "Invalid credentials.");
-      } else {
-        setServerError("Invalid username or password.");
-      }
+    } catch (error) {
+      setServerError(
+        getApiErrorMessage(error, "Invalid username or password."),
+      );
     }
   };
 

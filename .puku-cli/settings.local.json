@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx tsc:*)",
+      "Bash(npm run:*)",
+      "Bash(npm install:*)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:3000/)",
+      "Bash(curl -s http://localhost:3000/)",
+      "Bash(node -e \":*)",
+      "Bash(curl -s -o /dev/null -w port3000:%{http_code}n --max-time 5 http://localhost:3000/)",
+      "Bash(netstat -ano)",
+      "Bash(while read:*)",
+      "Bash(do echo:*)",
+      "Bash(taskkill //F //PID \"$pid\")",
+      "Bash(done)"
+    ]
+  }
+}

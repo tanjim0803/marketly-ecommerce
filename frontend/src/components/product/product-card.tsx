@@ -12,10 +12,10 @@ export function ProductCard({ product }: ProductCardProps) {
   return (
     <div
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-lg border border-border bg-card transition-shadow hover:shadow-lg",
+        "group relative flex flex-col overflow-hidden rounded-lg border border-border bg-card transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg dark:hover:shadow-primary/5",
       )}
     >
-      <div className="relative aspect-square overflow-hidden bg-muted">
+      <div className="relative aspect-square overflow-hidden bg-muted/60 dark:bg-muted/40">
         <Link
           href={`/products/${product.slug}`}
           className="block h-full w-full"
@@ -36,7 +36,7 @@ export function ProductCard({ product }: ProductCardProps) {
         </span>
 
         <Link href={`/products/${product.slug}`}>
-          <h3 className="line-clamp-2 font-heading text-sm font-bold leading-snug text-secondary transition-colors hover:text-primary">
+          <h3 className="line-clamp-2 font-heading text-sm font-bold leading-snug text-foreground transition-colors hover:text-primary">
             {product.title}
           </h3>
         </Link>
@@ -50,7 +50,8 @@ export function ProductCard({ product }: ProductCardProps) {
 
           <button
             type="button"
-            className="cursor-pointer flex items-center gap-1 rounded-md border border-border px-3 py-2 text-xs font-heading font-bold text-secondary transition-colors hover:border-primary hover:bg-primary hover:text-white"
+            aria-label={`Add ${product.title} to cart`}
+            className="cursor-pointer flex items-center gap-1 rounded-md border border-border px-3 py-2 text-xs font-heading font-bold text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
           >
             <Plus className="size-3.5" />
             Add

@@ -17,7 +17,7 @@ export function NoProducts({
         <PackageSearch className="h-8 w-8 stroke-[1.5]" />
       </div>
 
-      <h3 className="text-secondary text-xl font-bold tracking-tight">
+      <h3 className="text-foreground text-xl font-bold tracking-tight">
         {title}
       </h3>
 

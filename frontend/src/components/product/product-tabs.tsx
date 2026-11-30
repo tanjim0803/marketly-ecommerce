@@ -24,17 +24,17 @@ export function ProductTabs({
   return (
     <div>
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-2xl font-bold">Products</h2>
+        <h2 className="text-2xl font-bold text-foreground">Products</h2>
 
         {!errorMessage && (
-          <div className="flex flex-wrap items-center gap-6 rounded-lg p-1">
+          <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/?category=all"
               scroll={false}
-              className={`text-md font-medium transition-all hover:text-primary ${
+              className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-all ${
                 currentCategory === "all"
-                  ? "text-primary font-semibold"
-                  : "text-muted-foreground"
+                  ? "bg-primary/10 text-primary ring-1 ring-primary/25"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
               All
@@ -45,10 +45,10 @@ export function ProductTabs({
                 key={cat.id}
                 href={`/?category=${encodeURIComponent(cat.slug)}`}
                 scroll={false}
-                className={`text-md font-medium transition-all hover:text-primary ${
+                className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-all ${
                   currentCategory === cat.slug
-                    ? "text-primary font-semibold"
-                    : "text-muted-foreground"
+                    ? "bg-primary/10 text-primary ring-1 ring-primary/25"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
                 {cat.name}

@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Lock, Mail, User, ArrowRight, Loader2 } from "lucide-react";
 import authApi from "@/lib/axios";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 const registerSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -62,18 +63,13 @@ export default function RegisterForm() {
 
       // Redirect user to the login page
       router.push("/login");
-    } catch (error: any) {
-      const detail = error?.response?.data?.detail;
-
-      if (typeof detail === "string") {
-        setServerError(detail);
-      } else if (Array.isArray(detail)) {
-        setServerError(detail.map((err) => err.msg).join(", "));
-      } else if (detail && typeof detail === "object") {
-        setServerError(detail.msg || "Registration failed.");
-      } else {
-        setServerError("Failed to create an account. Please try again.");
-      }
+    } catch (error) {
+      setServerError(
+        getApiErrorMessage(
+          error,
+          "Failed to create an account. Please try again.",
+        ),
+      );
     }
   };
 

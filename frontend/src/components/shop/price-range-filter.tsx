@@ -3,9 +3,8 @@
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { setFilters } from "@/redux/features/productFilterSlice";
-import { RootState } from "@/redux/store";
 
 interface PriceRangeFilterProps {
   minPrice?: number;
@@ -20,8 +19,6 @@ export function PriceRangeFilter({
   step = 10,
 }: PriceRangeFilterProps) {
   const dispatch = useDispatch();
-
-  const filterValues = useSelector((state: RootState) => state.productFilter);
 
   const [minVal, setMinVal] = useState(minPrice);
   const [maxVal, setMaxVal] = useState(maxPrice);
@@ -46,7 +43,7 @@ export function PriceRangeFilter({
   return (
     <Card className="p-6">
       <div className="mb-6 border-b-2 border-primary pb-3">
-        <h3 className="font-heading text-lg font-bold text-secondary">
+        <h3 className="font-heading text-lg font-bold text-foreground">
           Price Range
         </h3>
       </div>
@@ -86,7 +83,7 @@ export function PriceRangeFilter({
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
           <span>Price:</span>
-          <span className="font-semibold text-secondary">
+          <span className="font-semibold text-foreground">
             ${minVal} — ${maxVal}
           </span>
         </div>

@@ -1,8 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
 
+import { Product } from "@/lib/types/product";
+
 export async function DealsSection() {
-  const deals: Array = [];
+  const deals: Product[] = [];
 
   return (
     <section>
@@ -15,32 +17,27 @@ export async function DealsSection() {
           <Link
             key={product.id}
             href={`/products/${product.slug}`}
-            className="group flex flex-col overflow-hidden rounded-lg border border-border bg-card transition-shadow hover:shadow-lg"
+            className="group flex flex-col overflow-hidden rounded-lg border border-border bg-card transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg dark:hover:shadow-primary/5"
           >
-            <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+            <div className="relative aspect-[4/3] overflow-hidden bg-muted/60 dark:bg-muted/40">
               <Image
-                src={product.images[0].url}
-                alt={product.images[0].alt}
+                src={product.image_url}
+                alt={product.title}
                 fill
                 sizes="(max-width: 768px) 100vw, 25vw"
                 className="object-cover transition-transform duration-300 group-hover:scale-105"
               />
             </div>
             <div className="flex flex-1 flex-col gap-2 p-5">
-              <h3 className="line-clamp-2 font-heading text-base font-bold text-secondary group-hover:text-primary">
-                {product.name}
+              <h3 className="line-clamp-2 font-heading text-base font-bold text-foreground group-hover:text-primary">
+                {product.title}
               </h3>
               <p className="text-xs text-muted-foreground">
-                By <span className="text-secondary">{product.brand}</span>
+                By <span className="text-foreground">{product.slug}</span>
               </p>
               <div className="mt-auto flex items-baseline gap-2 pt-2">
-                {product.originalPrice && (
-                  <span className="text-xs text-muted-foreground line-through">
-                    {/* {formatPrice(product.originalPrice)} */}
-                  </span>
-                )}
                 <span className="font-heading text-lg font-bold text-primary">
-                  {/* {formatPrice(product.price)} */}
+                  {product.price}
                 </span>
               </div>
             </div>

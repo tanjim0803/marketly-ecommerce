@@ -38,7 +38,7 @@ export function CategoriesSidebar({
     <aside className="flex flex-col gap-6">
       <Card className="p-6">
         <div className="mb-4 border-b-2 border-primary pb-3">
-          <h3 className="font-heading text-lg font-bold text-secondary">
+          <h3 className="font-heading text-lg font-bold text-foreground">
             Category
           </h3>
         </div>

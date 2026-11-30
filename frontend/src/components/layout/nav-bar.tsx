@@ -1,27 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { ChevronDown, Menu, Phone } from "lucide-react";
 // import { categories } from "@/data/categories";
 import { cn } from "@/lib/utils";
 import { mainNavLinks } from "@/lib/types/nav-links";
 
 export function NavBar() {
-  const [showCategories, setShowCategories] = useState(false);
-
   return (
-    <div className="hidden border-y border-border bg-white lg:block">
+    <div className="hidden border-y border-border bg-background lg:block">
       <div className="container relative flex items-center justify-between">
         <div className="flex items-center">
-          <div
-            className="relative"
-            onMouseEnter={() => setShowCategories(true)}
-            onMouseLeave={() => setShowCategories(false)}
-          >
+          <div className="relative">
             <button
               type="button"
-              className="flex h-[50px] items-center gap-2.5 rounded-md bg-primary px-6 font-heading text-sm font-bold text-white"
+              className="flex h-[50px] items-center gap-2.5 rounded-md bg-primary px-6 font-heading text-sm font-bold text-primary-foreground shadow-sm"
             >
               <Menu className="size-4" />
               Browse All Categories
@@ -29,7 +22,7 @@ export function NavBar() {
             </button>
 
             {/* {showCategories && (
-              <div className="absolute left-0 top-full z-40 w-72 rounded-md border border-border bg-white py-2 shadow-lg">
+              <div className="absolute left-0 top-full z-40 w-72 rounded-md border border-border bg-popover py-2 shadow-lg">
                 {categories.map((category) => (
                   <Link
                     key={category.id}
@@ -55,7 +48,7 @@ export function NavBar() {
                 <Link
                   href={link.href}
                   className={cn(
-                    "flex h-[70px] items-center px-4 font-heading text-sm font-bold text-secondary transition-colors hover:text-primary",
+                    "flex h-[70px] items-center px-4 font-heading text-sm font-bold text-foreground transition-colors hover:text-primary",
                   )}
                 >
                   {link.label}

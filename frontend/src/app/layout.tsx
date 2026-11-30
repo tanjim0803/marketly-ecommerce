@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Lato, Quicksand } from "next/font/google";
 import "./globals.css";
+import { AppShell } from "@/components/layout/app-shell";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import StoreProvider from "@/redux/provider";
 import { AuthProvider } from "@/context/auth-context";
+import { ThemeProvider } from "@/context/theme-context";
 
 const lato = Lato({
   subsets: ["latin"],
@@ -34,16 +36,26 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${lato.variable} ${quicksand.variable} h-full antialiased`}
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem("marketly-theme")||"system";var d=t==="dark"||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light";}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body className="--font-sans flex min-h-full flex-col bg-background text-foreground">
-        <StoreProvider>
-          <AuthProvider>
-            <Header />
-            <main className="flex-1">{children}</main>
-            <Footer />
-          </AuthProvider>
-        </StoreProvider>
+        <ThemeProvider>
+          <StoreProvider>
+            <AuthProvider>
+              <AppShell header={<Header />} footer={<Footer />}>
+                {children}
+              </AppShell>
+            </AuthProvider>
+          </StoreProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
